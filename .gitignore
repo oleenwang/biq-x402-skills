@@ -1,0 +1,24 @@
+# Secrets and credentials - never commit these
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.keystore
+secrets.json
+wallet.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Local output
+*.log
+out/

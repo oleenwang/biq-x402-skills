@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "biq-x402-skills"
+version = "1.0.0"
+description = "Agent skills that pay for Blockchain IQ market data over the x402 payment protocol."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "BIQ x402 skills contributors" }]
+keywords = ["x402", "skills", "agents", "crypto", "payments", "blockchainiq"]
+dependencies = [
+    "requests>=2.31",
+    "eth-account>=0.11",
+    "eth-utils>=4.0",
+]
+
+[project.optional-dependencies]
+sdk = ["x402>=2.0"]
+test = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/oleenwang/biq-x402-skills"
+Catalog = "https://www.blockchainiq.co/api/x402/v1"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
