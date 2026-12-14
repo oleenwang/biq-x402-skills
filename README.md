@@ -177,9 +177,10 @@ agreed to, and the settlement receipt:
 * the amount has not changed between the challenge and the signing step.
 
 If a server asks for more than the cap, the client raises
-`PaymentPolicyError` and **no signature is produced**. The guard is
-re-checked inside the SDK's `before_payment_creation` hook as well, so it
-holds even if the request is issued through the SDK's HTTP adapter.
+`PaymentPolicyError` and **no signature is produced**. The checks run
+twice: once on the terms the server sent, and once more on the terms that
+were actually signed, so a challenge that changes between the two steps
+cannot get a signature for the new amount.
 
 The whole budget for one process run is also tracked, so a script that
 loops cannot quietly spend more than it was given.
