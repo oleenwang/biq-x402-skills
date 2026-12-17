@@ -16,6 +16,12 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 PRIVATE_KEY = re.compile(r"0x[0-9a-fA-F]{64}")
+#: Public on-chain settlement hashes cited in the README / docs. A transaction
+#: hash is not a secret (it is already public on Basescan); listing the exact
+#: hash keeps the key-shaped heuristic from flagging this documentation.
+PUBLIC_TX_HASHES = {
+    "0xec5b425cfa615290216ca5a692cecac791dde1103f6103a9afec1c86bdcd8195",
+}
 SCAN_SUFFIXES = (".py", ".md", ".txt", ".toml", ".json", ".cfg", ".yml", ".yaml", ".env")
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache"}
 
@@ -41,6 +47,8 @@ def main() -> int:
             except OSError:
                 continue
             for match in PRIVATE_KEY.findall(text):
+                if match.lower() in PUBLIC_TX_HASHES:
+                    continue
                 findings.append(f"{rel}: a 32-byte hex value is present ({match[:8]}...)")
 
     if findings:

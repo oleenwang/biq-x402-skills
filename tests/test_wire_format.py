@@ -165,7 +165,7 @@ class TestAgainstTheSdk(unittest.TestCase):
             from x402.mechanisms.evm.exact import ExactEvmScheme
             from eth_account import Account
         except ImportError:
-            self.skipTest("the x402 SDK is not installed")
+            self.skipTest("the x402 EVM SDK extra is not installed (pip install 'x402[evm]')")
 
         account = Account.from_key(TEST_KEY)
         client = x402ClientSync()

@@ -112,11 +112,13 @@ pip install -r requirements.txt
 ```
 
 `requirements.txt` installs the official [`x402`](https://pypi.org/project/x402/)
-SDK plus `eth-account`. The SDK is used when it is importable; the client
-also contains a self-contained fallback signer so the repository still works
-if the SDK cannot be installed. Both paths produce the same wire format —
-`tests/test_wire_format.py` asserts that, against the SDK, when the SDK is
-installed.
+SDK with its EVM extra (`x402[evm]`), plus `eth-account` and `eth-utils`. The
+SDK is used when it is importable; the client also contains a self-contained
+fallback signer so the repository still works if the SDK cannot be installed.
+Both paths produce the same wire format — `tests/test_wire_format.py` asserts
+that against the SDK's `ExactEvmScheme` on every test run. `pytest` is only
+needed to run the tests: `pip install pytest` (or use the `[test]` / `[sdk]`
+extras declared in `pyproject.toml`).
 
 ## Configure
 
@@ -163,6 +165,26 @@ agreed to, and the settlement receipt:
 
 ---
 
+## Verified paid call (Base mainnet)
+
+A real paid call was made to `GET /api/x402/v1/brief` and settled on Base. The transaction was included in the contest entry, and Blockchain IQ confirmed receipt on 2026-12-15 (UTC):
+
+> "we have confirmed the transaction on Base: 0.01 USDC received at our address on 12/13/2026."
+
+| Field | Value |
+| --- | --- |
+| Transaction | `0xec5b425cfa615290216ca5a692cecac791dde1103f6103a9afec1c86bdcd8195` |
+| Explorer | <https://basescan.org/tx/0xec5b425cfa615290216ca5a692cecac791dde1103f6103a9afec1c86bdcd8195> |
+| Network | Base mainnet (`eip155:8453`) |
+| Asset | USDC on Base (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) |
+| Amount | `10000` atomic units = **0.01 USDC** (the Transfer log's data field is `…2710` hex) |
+| Resource / price | `/api/x402/v1/brief` — $0.01 |
+| Receipt | `status = 1` (success), block `70088251`, 2 logs (`AuthorizationUsed` + USDC `Transfer`) |
+
+The transaction hash is public chain data; it is allowlisted by exact value in the secret scanner so that documenting it is not mistaken for a key. No wallet key, signature or `.env` file is in this repository. The scripts and the offline test suite never send a real payment: only `make_paid_call.py` (with your own `X402_PRIVATE_KEY`) does.
+
+---
+
 ## Spend guards
 
 `src/biq_x402/guards.py` refuses to sign unless **all** of these hold:
@@ -204,14 +226,14 @@ retried.
 ## Tests
 
 ```bash
+pip install pytest                 # test runner only; not required at runtime
 python -m pytest tests -q          # or: python -m unittest discover -s tests
+python scripts/check_no_secrets.py # standalone secret scan over the tree
 ```
 
-The test suite is offline: it mocks the HTTP layer with recorded 402
-challenges and never touches the network, never needs a private key and
-never spends money. It covers challenge decoding, every spend-guard
-rejection, payload construction, base64 framing, error mapping and a
-secret-scanning check over the repository itself.
+Expected result (Python 3.12, requirements installed): **95 passed** in about 3 seconds. One of those tests drives the installed `x402` SDK's `ExactEvmScheme` with the same terms and asserts it produces the same payload shape as the built-in signer; it is skipped only if the SDK's EVM extra is missing (`pip install 'x402[evm]'`).
+
+The test suite is offline: it mocks the HTTP layer with recorded 402 challenges and never touches the network, never needs a private key and never spends money. It covers challenge decoding, every spend-guard rejection, payload construction, base64 framing, error mapping, SDK wire compatibility and a secret-scanning check over the repository itself. GitHub Actions (`.github/workflows/ci.yml`) runs the secret scan and the offline suite on every push and pull request.
 
 ---
 

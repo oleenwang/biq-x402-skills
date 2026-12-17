@@ -31,6 +31,8 @@ ALLOWED_VALUES = {
     "0x" + "22" * 32,
     "0x" + "33" * 32,
     "0x" + "ab" * 32,
+    # Public Base mainnet settlement transaction cited in README.md (2026-12-13).
+    "0xec5b425cfa615290216ca5a692cecac791dde1103f6103a9afec1c86bdcd8195",
 }
 
 
