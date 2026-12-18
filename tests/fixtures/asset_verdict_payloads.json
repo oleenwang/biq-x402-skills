@@ -1,0 +1,137 @@
+{
+  "_note": "Synthetic offline fixtures shaped like the Blockchain IQ x402 responses. These values are invented for the test suite; they are NOT live quotes and no test reaches the real API or moves USDC.",
+  "market-cap": {
+    "source": "Blockchain IQ",
+    "disclaimer": "Market data and analysis, not investment advice.",
+    "terms": "https://www.blockchainiq.co/terms",
+    "count": 2,
+    "data": {
+      "day": "2026-12-17",
+      "coinCount": 2,
+      "totalMarketCapUsd": 1234567890123.45,
+      "methodology": "Synthetic offline fixture.",
+      "coins": [
+        {
+          "rank": 1,
+          "coinId": "bitcoin",
+          "symbol": "BTC",
+          "priceUsd": 42873.52,
+          "priceGrade": "A",
+          "priceAt": "2026-12-17T08:00:00.000Z",
+          "circulating": 20118506.25,
+          "total": 20118506.25,
+          "nonCirculating": null,
+          "marketCapUsd": 862400000000.0,
+          "method": "Synthetic fixture",
+          "refKind": "block_height",
+          "refValue": 977921
+        },
+        {
+          "rank": 2,
+          "coinId": "solana",
+          "symbol": "SOL",
+          "priceUsd": 53.98,
+          "priceGrade": "A",
+          "priceAt": "2026-12-17T08:00:00.000Z",
+          "circulating": 420000000.0,
+          "total": 500000000.0,
+          "nonCirculating": 80000000.0,
+          "marketCapUsd": 22671600000.0,
+          "method": "Synthetic fixture",
+          "refKind": "block_height",
+          "refValue": 123456
+        }
+      ]
+    }
+  },
+  "brief": {
+    "source": "Blockchain IQ",
+    "disclaimer": "Market data and analysis, not investment advice.",
+    "terms": "https://www.blockchainiq.co/terms",
+    "flagCount": 1,
+    "eventCount": 1,
+    "data": {
+      "asOf": "2026-12-17T08:00:00.000Z",
+      "coins": [
+        {
+          "coinId": "bitcoin",
+          "symbol": "btc",
+          "price": 42873.52,
+          "change24h": -4.95,
+          "change7d": -15.18,
+          "change30d": -34.01,
+          "marketCapRank": 1,
+          "priceSource": "biq"
+        },
+        {
+          "coinId": "solana",
+          "symbol": "sol",
+          "price": 53.98,
+          "change24h": -3.32,
+          "change7d": -14.19,
+          "change30d": -25.43,
+          "marketCapRank": 7,
+          "priceSource": "biq"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-12-18",
+          "time": "03:00",
+          "title": "Bank of Japan rate decision",
+          "category": "Monetary",
+          "importance": 3
+        }
+      ],
+      "flags": [
+        "1 high-importance event in the next 48h: Bank of Japan rate decision (2026-12-18)"
+      ]
+    }
+  },
+  "stablecoins": {
+    "source": "Blockchain IQ",
+    "disclaimer": "Market data and analysis, not investment advice.",
+    "terms": "https://www.blockchainiq.co/terms",
+    "count": 1,
+    "classes": "Synthetic offline fixture.",
+    "data": [
+      {
+        "chain": "base",
+        "token": "USDC",
+        "contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "asOfDay": "2026-12-16",
+        "asOfBlock": 52702926,
+        "asOfTime": "2026-12-16T23:59:59.000Z",
+        "totalSupply": 4404196677.184259,
+        "supplyChange": {
+          "d1": 12780680.900871,
+          "d7": -1642516.689717,
+          "d30": 165950306.263688
+        },
+        "netIssuance7d": {
+          "cctpV1": 106096655.279575,
+          "cctpV2": 51937268.779774,
+          "gateway": 17621254.510934,
+          "unlabelled": -177297695.26
+        },
+        "completeDays7d": 7,
+        "mints7d": 28546,
+        "burns7d": 20737,
+        "paused": false,
+        "implementation": "0x2ce6311ddae708829bc0784c967b7d77d19fd779",
+        "lastUpgradeAt": "2023-12-14T18:34:07.000Z",
+        "roles": {},
+        "blacklist": {
+          "current": 503,
+          "complete": true,
+          "adds30d": 11,
+          "removes30d": 0
+        },
+        "lastControlEvent": null,
+        "historyFrom": "2023-08-18",
+        "openGaps": 0,
+        "refreshedAt": "2026-12-17T01:16:14.106Z"
+      }
+    ]
+  }
+}

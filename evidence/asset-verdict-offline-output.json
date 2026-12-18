@@ -1,0 +1,108 @@
+# biq-asset-verdict - OFFLINE JSON output
+# date (UTC): 2026-12-18T16:34:53Z
+$ python scripts/asset_verdict.py --asset SOL --json --fixtures tests/fixtures/asset_verdict_payloads.json
+mode             OFFLINE FIXTURES (no payment, no network)
+fixtures         /root/leadwork/biq_skills_merged/tests/fixtures/asset_verdict_payloads.json
+
+{
+  "asset": "SOL",
+  "verdict": "REDUCE",
+  "score": -38.88,
+  "confidence": 1.0,
+  "components": {
+    "momentum": -90.1,
+    "liquidity": 28.36,
+    "stability": 20.0
+  },
+  "weights": {
+    "momentum": 0.55,
+    "liquidity": 0.2,
+    "stability": 0.25
+  },
+  "evidence": [
+    {
+      "kind": "number",
+      "source": "brief",
+      "field": "data.coins[1].change30d",
+      "value": -25.43,
+      "say": "SOL moved -25.43% over 30d"
+    },
+    {
+      "kind": "number",
+      "source": "brief",
+      "field": "data.coins[1].change7d",
+      "value": -14.19,
+      "say": "SOL moved -14.19% over 7d"
+    },
+    {
+      "kind": "number",
+      "source": "market-cap",
+      "field": "data.coins[1].circulating",
+      "value": 420000000.0,
+      "say": "SOL has 420000000.0 circulating of 500000000.0 total supply"
+    },
+    {
+      "kind": "number",
+      "source": "market-cap",
+      "field": "data.coins[1].total",
+      "value": 500000000.0,
+      "say": "the total supply of SOL is 500000000.0"
+    },
+    {
+      "kind": "number",
+      "source": "market-cap",
+      "field": "data.coins[1].marketCapUsd",
+      "value": 22671600000.0,
+      "say": "the market capitalisation of SOL is 22671600000.0 US dollars"
+    },
+    {
+      "kind": "number",
+      "source": "stablecoins",
+      "field": "data[0].supplyChange.d7",
+      "value": -1642516.689717,
+      "say": "USDC on base changed -1642516.689717 over 7d"
+    }
+  ],
+  "risks": [
+    {
+      "kind": "quote",
+      "source": "brief",
+      "field": "data.flags[0]",
+      "value": "1 high-importance event in the next 48h: Bank of Japan rate decision (2026-12-18)",
+      "text": "1 high-importance event in the next 48h: Bank of Japan rate decision (2026-12-18)",
+      "weight": 20.0
+    },
+    {
+      "kind": "quote",
+      "source": "brief",
+      "field": "data.events[0].title",
+      "value": "Bank of Japan rate decision",
+      "text": "Bank of Japan rate decision",
+      "weight": 35.0
+    },
+    {
+      "kind": "derived",
+      "source": "stablecoins",
+      "field": "data[0].blacklist.adds30d",
+      "value": 11.0,
+      "text": "USDC on base added 11.0 blacklist addresses in 30d",
+      "weight": 25.0
+    }
+  ],
+  "dataGaps": [],
+  "asOf": {
+    "brief": "2026-12-17T08:00:00.000Z",
+    "market-cap": "2026-12-17",
+    "stablecoins": "2026-12-16"
+  },
+  "listPriceUsd": {
+    "market-cap": "$0.02",
+    "brief": "$0.01",
+    "stablecoins": "$0.02"
+  },
+  "runCostUsd": "$0.05",
+  "mode": "offline-fixtures",
+  "payments": {},
+  "groundingProblems": []
+}
+exit=0

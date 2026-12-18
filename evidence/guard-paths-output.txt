@@ -1,0 +1,12 @@
+# Guard paths - what happens BEFORE any signature is produced
+# date (UTC): 2026-12-18T16:34:53Z
+# These runs sign nothing and spend $0.
+
+$ env -u X402_PRIVATE_KEY -u PRIVATE_KEY python scripts/asset_verdict.py --asset SOL
+configuration error: no private key in the environment: set X402_PRIVATE_KEY=0x<64 hex chars>
+set X402_PRIVATE_KEY to the payer wallet private key
+exit=2
+
+$ env -u X402_PRIVATE_KEY -u PRIVATE_KEY python scripts/make_paid_call.py --resource brief
+configuration error: no private key in the environment: set X402_PRIVATE_KEY=0x<64 hex chars>
+exit=2

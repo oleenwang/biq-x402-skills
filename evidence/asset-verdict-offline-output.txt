@@ -1,0 +1,89 @@
+# biq-asset-verdict - OFFLINE runs against recorded fixtures
+# date (UTC): 2026-12-18T16:34:53Z
+# merged tree: client + oracle + asset-verdict
+# This run made NO network call, used NO private key and spent $0.
+# The payloads are the synthetic fixtures in tests/fixtures/asset_verdict_payloads.json.
+
+$ python scripts/asset_verdict.py --asset SOL --fixtures tests/fixtures/asset_verdict_payloads.json
+mode             OFFLINE FIXTURES (no payment, no network)
+fixtures         /root/leadwork/biq_skills_merged/tests/fixtures/asset_verdict_payloads.json
+
+asset            SOL
+verdict          REDUCE  (score -38.88, confidence 1.0)
+components       momentum -90.10  liquidity +28.36  stability +20.00
+
+evidence (every number below is resolved in the paid payload):
+  - brief.data.coins[1].change30d = -25.43
+      SOL moved -25.43% over 30d
+  - brief.data.coins[1].change7d = -14.19
+      SOL moved -14.19% over 7d
+  - market-cap.data.coins[1].circulating = 420000000.0
+      SOL has 420000000.0 circulating of 500000000.0 total supply
+  - market-cap.data.coins[1].total = 500000000.0
+      the total supply of SOL is 500000000.0
+  - market-cap.data.coins[1].marketCapUsd = 22671600000.0
+      the market capitalisation of SOL is 22671600000.0 US dollars
+  - stablecoins.data[0].supplyChange.d7 = -1642516.689717
+      USDC on base changed -1642516.689717 over 7d
+
+risks:
+  - [+20] brief.data.flags[0]: 1 high-importance event in the next 48h: Bank of Japan rate decision (2026-12-18)
+  - [+35] brief.data.events[0].title: Bank of Japan rate decision
+  - [+25] stablecoins.data[0].blacklist.adds30d: USDC on base added 11.0 blacklist addresses in 30d
+
+grounding        OK - 6 evidence item(s) resolved in the paid payloads
+exit=0
+
+$ python scripts/asset_verdict.py --asset BTC --fixtures tests/fixtures/asset_verdict_payloads.json
+mode             OFFLINE FIXTURES (no payment, no network)
+fixtures         /root/leadwork/biq_skills_merged/tests/fixtures/asset_verdict_payloads.json
+
+asset            BTC
+verdict          REDUCE  (score -40.33, confidence 1.0)
+components       momentum -100.00  liquidity +48.36  stability +20.00
+
+evidence (every number below is resolved in the paid payload):
+  - brief.data.coins[0].change30d = -34.01
+      BTC moved -34.01% over 30d
+  - brief.data.coins[0].change7d = -15.18
+      BTC moved -15.18% over 7d
+  - market-cap.data.coins[0].circulating = 20118506.25
+      BTC has 20118506.25 circulating of 20118506.25 total supply
+  - market-cap.data.coins[0].total = 20118506.25
+      the total supply of BTC is 20118506.25
+  - market-cap.data.coins[0].marketCapUsd = 862400000000.0
+      the market capitalisation of BTC is 862400000000.0 US dollars
+  - stablecoins.data[0].supplyChange.d7 = -1642516.689717
+      USDC on base changed -1642516.689717 over 7d
+
+risks:
+  - [+20] brief.data.flags[0]: 1 high-importance event in the next 48h: Bank of Japan rate decision (2026-12-18)
+  - [+35] brief.data.events[0].title: Bank of Japan rate decision
+  - [+25] stablecoins.data[0].blacklist.adds30d: USDC on base added 11.0 blacklist addresses in 30d
+
+grounding        OK - 6 evidence item(s) resolved in the paid payloads
+exit=0
+
+$ python scripts/asset_verdict.py --asset NOPE --fixtures tests/fixtures/asset_verdict_payloads.json
+mode             OFFLINE FIXTURES (no payment, no network)
+fixtures         /root/leadwork/biq_skills_merged/tests/fixtures/asset_verdict_payloads.json
+
+asset            NOPE
+verdict          HOLD  (score 4.67, confidence 0.55)
+components       momentum +0.00  liquidity -1.64  stability +20.00
+
+evidence (every number below is resolved in the paid payload):
+  - stablecoins.data[0].supplyChange.d7 = -1642516.689717
+      USDC on base changed -1642516.689717 over 7d
+
+risks:
+  - [+20] brief.data.flags[0]: 1 high-importance event in the next 48h: Bank of Japan rate decision (2026-12-18)
+  - [+35] brief.data.events[0].title: Bank of Japan rate decision
+  - [+25] stablecoins.data[0].blacklist.adds30d: USDC on base added 11.0 blacklist addresses in 30d
+
+data gaps:
+  - market brief has no row for NOPE
+  - market-cap read has no row for NOPE
+
+grounding        OK - 1 evidence item(s) resolved in the paid payloads
+exit=0

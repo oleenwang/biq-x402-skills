@@ -1,0 +1,14 @@
+# The spend guard refuses BEFORE signing
+# date (UTC): 2026-12-18T05:34:32Z
+# A throwaway key is used and the cap is set to 1 atomic unit, so the
+# 10000-unit challenge cannot be signed. Only the FREE 402 challenge
+# request leaves the machine. Nothing is signed. Nothing is charged.
+
+$ X402_MAX_AMOUNT_ATOMIC=1 python scripts/make_paid_call.py --resource brief
+#   (key redacted: a throwaway key generated for this run)
+refused to pay: amount 10000 exceeds the cap 1 ($0.0100 > $0.0000)
+nothing was signed and nothing was charged
+exit=3
+
+# The same call with the default cap of 20000 reaches the signing step;
+# it is NOT executed here, because that would attempt a real payment.
