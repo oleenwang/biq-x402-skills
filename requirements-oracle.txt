@@ -1,0 +1,4 @@
+# Optional: enables the two post-quantum signature checks in biq_x402.oracle
+# (ML-DSA-65 via dilithium-py, SLH-DSA-SHA2-128f via slh-dsa). Pure Python; no key, no network.
+dilithium-py>=1.5.1
+slh-dsa>=0.2.5

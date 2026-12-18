@@ -20,17 +20,58 @@ settlement receipt, including the Base transaction hash.
 
 ---
 
+## Judges' quickstart (5 minutes)
+
+| | |
+|---|---|
+| **Slot** | Bankr skills package (4 skills; the slot requires at least 3) |
+| **Repo** | <https://github.com/oleenwang/biq-x402-skills> (public, MIT) |
+| **Payout wallet (Base)** | `0x7D3142475b7f1E59908f44990267bA06aBEB7B8D` |
+| **Commitment** | The repository stays public for at least 90 days after payment. |
+
+```sh
+git clone https://github.com/oleenwang/biq-x402-skills && cd biq-x402-skills
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-oracle.txt pytest
+python scripts/check_no_secrets.py                  # -> "no secrets found"
+python -m pytest tests -q                           # 117 offline tests (114 passed + 3 skipped without the oracle extras)
+python skills/biq-signed-oracle/scripts/verify_signed_oracle.py   # offline: VERIFIED (ECDSA + ML-DSA-65 + SLH-DSA-SHA2-128f)
+export X402_PRIVATE_KEY=0x...                       # your own funded Base wallet (USDC only)
+python scripts/make_paid_call.py --resource brief   # ONE real paid call: GET /brief, $0.01 USDC on Base
+```
+
+The last command prints the JSON body plus the settlement receipt (`paid $0.0100 on eip155:8453`, `tx 0x…`). The optional `requirements-oracle.txt` (`dilithium-py`, `slh-dsa`, both pure Python) turns on the two post-quantum checks; everything else works without it.
+
+**Real paid calls already settled on Base mainnet**
+
+| When | Resource | Price | Transaction |
+|---|---|---|---|
+| 2026-12-13 | `GET /brief` through the client | $0.01 | [`0xec5b425c…cd8195`](https://basescan.org/tx/0xec5b425cfa615290216ca5a692cecac791dde1103f6103a9afec1c86bdcd8195) |
+| 2026-12-18 | `GET /oracle/price/cbBTC` — Signed Oracle | $0.03 | [`0x9700195f…793d51c`](https://basescan.org/tx/0x9700195f10f1a635f08284131c3e293a721243f312fed519ba224c707793d51c) |
+
+### How the judging criteria map to this repo
+
+| Criterion | Where to look |
+|---|---|
+| **Payment handling** (technical) | `src/biq_x402/`: `challenge.py` decodes the 402 `PAYMENT-REQUIRED`; `guards.py` enforces the per-call cap and budget before signing; `signing.py` builds the EIP-3009 authorization; `client.py` drives 402 → sign → retry → 200 + receipt. Tests: `tests/test_client.py`, `tests/test_guards.py`, `tests/test_challenge.py`, `tests/test_wire_format.py`. |
+| **Error handling** (technical) | `src/biq_x402/errors.py` hierarchy: policy refusals, transport errors, unexpected responses, settlement failures. A malformed challenge, an over-cap amount, a wrong asset/payTo or a failed settlement raises instead of pretending success. Tests: `tests/test_client.py`, `tests/test_guards.py`. |
+| **No secrets** (technical) | `scripts/check_no_secrets.py` scans every text file for key-shaped values (exit 1 if found) and `tests/test_no_secrets.py` makes that part of the suite. `X402_PRIVATE_KEY` is read from the environment only; tests use an unfunded throwaway key. |
+| **Tests** (technical) | `python -m pytest tests -q` = 117 offline tests (114 passed + 3 skipped when the optional PQ packages are absent). No network, no money. CI runs the secret scan and the suite on every push. |
+| **Creativity** | The **Signed Oracle** (below): pay $0.03 for a *signed claim*, then verify it locally — ECDSA signer recovery + ML-DSA-65 + SLH-DSA-SHA2-128f over the same digest — plus the free daily transparency log. `src/biq_x402/oracle.py`, `skills/biq-signed-oracle/`. |
+
 ## What is in this repository
 
 | Path | What it is |
 | --- | --- |
-| `skills/` | Three [Bankr-format](https://docs.bankr.bot/skills/in-bankr/skill-format) skills, each with a `SKILL.md` |
+| `skills/` | Four [Bankr-format](https://docs.bankr.bot/skills/in-bankr/skill-format) skills, each with a `SKILL.md` |
 | `src/biq_x402/` | The reusable client: 402 challenge handling, payment signing, spend guards, error handling |
 | `scripts/` | Runnable entry points, including the one-line paid call above |
 | `tests/` | Offline unit tests. No network access, no money, no private key required |
 | `docs/` | Protocol notes: how the handshake works, what the guards do, how to audit an endpoint |
+| `requirements-oracle.txt` | Optional `dilithium-py` + `slh-dsa` that enable the two post-quantum checks |
+| `tests/fixtures/oracle/` | Real captured signed-oracle report, `/oracle/keys` and daily log (public signed values) |
 
-### The three skills
+### The four skills
 
 1. **`biq-market-brief`** — opens an agent loop with a $0.01 market brief
    (BTC/ETH/SOL/XRP, 24h/7d/30d moves, events in the next 48h, risk flags)
@@ -41,6 +82,8 @@ settlement receipt, including the Base transaction hash.
 3. **`biq-x402-conformance-audit`** — a $0.02 read of the Blockchain IQ x402
    Conformance Index, cross-checked against the free public index, producing
    a graded list of x402 sellers and their payment behaviour.
+
+4. **`biq-signed-oracle`** — pays $0.03 for a signed price and verifies it locally (ECDSA + ML-DSA-65 + SLH-DSA-SHA2-128f + freshness + price consistency), then checks the free daily transparency log; refuses to return an unverified number.
 
 Each skill ships a `SKILL.md` with YAML frontmatter (`name`, `description`,
 `tags`, `version`), a `references/` folder with the details an agent needs,
@@ -223,6 +266,47 @@ Network errors are retried with exponential backoff (3 attempts by default).
 Retries **never** re-sign and re-send a payment: only unpaid requests are
 retried.
 
+## Signed Oracle — verify the data, don't just trust it
+
+Blockchain IQ's **Signed Oracle** (`GET /api/x402/v1/oracle/price/{symbol}`, **$0.03 USDC on Base**, symbols `WETH`, `cbXRP`, `cbBTC`, `cbETH`; an unknown symbol is HTTP 404 and **not charged**) returns a price plus four signatures over the same 32-byte EIP-712 digest. `src/biq_x402/oracle.py` verifies all of it locally — no key, no RPC:
+
+| Check | Verified with |
+|---|---|
+| Digest binding | `digest == pq.digest`, 32 bytes |
+| ECDSA secp256k1 | recover the signer over the digest (`eth_keys`, already a dependency of `eth-account`) and compare with the published `ecdsa.signer` and the report's own `signer` |
+| **ML-DSA-65** (FIPS 204) | `dilithium-py` verify over the digest, context `"BIQ Oracle report v1"` |
+| **SLH-DSA-SHA2-128f** (FIPS 205) | `slh-dsa` verify over the same digest and context; both must verify |
+| Freshness | `report.observedAt <= now < report.expiresAt` (optionally a tighter `max_age_seconds`) |
+| Price consistency | `report.value / 10**decimals == priceUsd`; chain 8453, network `base`, verifier and symbol pinned |
+
+```python
+from biq_x402.oracle import verify_oracle_report, verify_daily_log, fetch_oracle_keys
+
+keys = fetch_oracle_keys()          # free GET /oracle/keys
+verdict = verify_oracle_report(result.data, keys)   # result = client.get("/api/x402/v1/oracle/price/cbBTC")
+assert verdict["verified"], verdict["failures"]
+print(verdict["priceUsd"])          # only use the number if verified is True
+```
+
+`verify_daily_log()` checks the free daily transparency log (`GET /oracle/log/{YYYY-MM-DD}`): the root is `SHA-256` over that UTC day's report digests, sorted and concatenated (32 raw bytes each), signed by the same PQ keys with context `"BIQ Oracle daily log v1"`.
+
+```text
+$ python skills/biq-signed-oracle/scripts/verify_signed_oracle.py
+Blockchain IQ Signed Oracle — offline verification (no network, no key, no USDC)
+scheme        biq-oracle-hybrid-v1
+symbol/feed   cbBTC / BIQ_PRICE_BASE:cbBTC/USD
+priceUsd      45173.29105
+digest        0xd0047a2be6ab024fd291c01e02799f14c66db7baeffdf035c32f08014f6569ea
+ECDSA signer  0x92AACe6225d11efCa7eCc47e247C588C8B4Ef681  matches published signer: True
+PQ ML-DSA-65            keyId 94a794cbfd6fe84ba08968de96f142c2  verified: True
+PQ SLH-DSA-SHA2-128f    keyId 9092bd7b14f0707ff3fd597a722a4850  verified: True
+freshness     fresh   value/10^decimals == priceUsd: True
+VERDICT       VERIFIED
+daily log     2026-12-18 count=1 rootMatches=True pq=True -> VERIFIED
+```
+
+The CLI has three modes: offline over the bundled real capture (default), `--log 2026-12-18` (free, live), and `--live cbBTC` (pays $0.03 and verifies). `tests/test_oracle.py` covers the real capture and negative cases: tampered digest (ECDSA and both PQ checks fail), tampered `priceUsd`/`report.value`, expired/future report, wrong signer, wrong context, unknown `keyId`, flipped signature byte, dropped algorithm, wrong chain, tampered log root/signature. Without the optional PQ packages those three tests are skipped and the PQ rows print `unavailable` — never a silent pass.
+
 ## Tests
 
 ```bash
@@ -231,7 +315,7 @@ python -m pytest tests -q          # or: python -m unittest discover -s tests
 python scripts/check_no_secrets.py # standalone secret scan over the tree
 ```
 
-Expected result (Python 3.12, requirements installed): **95 passed** in about 3 seconds. One of those tests drives the installed `x402` SDK's `ExactEvmScheme` with the same terms and asserts it produces the same payload shape as the built-in signer; it is skipped only if the SDK's EVM extra is missing (`pip install 'x402[evm]'`).
+Expected result (Python 3.12, requirements installed): **117 passed** with the optional oracle extras; **114 passed, 3 skipped** without them, in about 2 seconds. One of those tests drives the installed `x402` SDK's `ExactEvmScheme` with the same terms and asserts it produces the same payload shape as the built-in signer; it is skipped only if the SDK's EVM extra is missing (`pip install 'x402[evm]'`).
 
 The test suite is offline: it mocks the HTTP layer with recorded 402 challenges and never touches the network, never needs a private key and never spends money. It covers challenge decoding, every spend-guard rejection, payload construction, base64 framing, error mapping, SDK wire compatibility and a secret-scanning check over the repository itself. GitHub Actions (`.github/workflows/ci.yml`) runs the secret scan and the offline suite on every push and pull request.
 
@@ -240,7 +324,7 @@ The test suite is offline: it mocks the HTTP layer with recorded 402 challenges 
 ## Slot
 
 This entry is for the **Bankr skills package** slot of the Blockchain IQ
-Happy Holidays build contest: a package of three skills in
+Happy Holidays build contest: a package of four skills in
 `skills/`, each a `SKILL.md` with frontmatter and a runnable script, all
 built on a payment client that makes a real paid call to the Blockchain IQ
 x402 API.

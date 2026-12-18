@@ -1,0 +1,12 @@
+Blockchain IQ Signed Oracle — offline verification (no network, no key, no USDC)
+scheme        biq-oracle-hybrid-v1
+symbol/feed   cbBTC / BIQ_PRICE_BASE:cbBTC/USD
+priceUsd      45173.29105
+observedAt    1797555003   expiresAt 1797684603
+digest        0xd0047a2be6ab024fd291c01e02799f14c66db7baeffdf035c32f08014f6569ea
+ECDSA signer  0x92AACe6225d11efCa7eCc47e247C588C8B4Ef681  matches published signer: True
+PQ ML-DSA-65            keyId 94a794cbfd6fe84ba08968de96f142c2  verified: True
+PQ SLH-DSA-SHA2-128f    keyId 9092bd7b14f0707ff3fd597a722a4850  verified: True
+freshness     fresh   value/10^decimals == priceUsd: True
+VERDICT       VERIFIED
+daily log     2026-12-18 count=1 rootMatches=True pq=True -> VERIFIED

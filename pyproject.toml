@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 sdk = ["x402[evm]>=2.0"]
 test = ["pytest>=7.0"]
+oracle = ["dilithium-py>=1.5.1", "slh-dsa>=0.2.5"]
 
 [project.urls]
 Homepage = "https://github.com/oleenwang/biq-x402-skills"
