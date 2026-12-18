@@ -13,7 +13,8 @@ a signed payment, used a private key, or spent money.
 | `guard-cap-refusal.txt` | `X402_MAX_AMOUNT_ATOMIC=1` refuses the free 402 challenge before signing (throwaway key, nothing signed, $0) |
 | `catalog-free-output.txt` | `make_paid_call.py --catalog` — the free catalog endpoint (74 resources, $0) |
 
-The contest-entry payment receipt is summarized in
+The contest-entry payment receipt is decoded in
+[`paid-call-output.txt`](paid-call-output.txt) and summarized in
 [`../EVIDENCE.md`](../EVIDENCE.md) section 2. Its raw RPC JSON is not committed
 because the receipt's log topics are 32-byte hex strings that
 `scripts/check_no_secrets.py` and `tests/test_no_secrets.py` correctly refuse

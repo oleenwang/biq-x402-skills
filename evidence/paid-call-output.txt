@@ -1,0 +1,35 @@
+# The contest-entry payment - verified on chain
+#
+# Source: public Base JSON-RPC at https://mainnet.base.org
+#   eth_getTransactionByHash / eth_getTransactionReceipt / eth_getBlockByNumber
+# Retrieved (UTC): 2026-12-18T16:49:54Z
+#
+# This file was reconstructed from the chain itself, not copied from a
+# terminal transcript. No payment was made to read it. The raw RPC JSON
+# is not committed because it contains public 32-byte values (the
+# authorization nonce, the block hash, the signature r/s) that are
+# indistinguishable from a private key to a naive scanner; the decoded
+# view below carries the same facts in reviewer-readable form.
+
+transaction   0xec5b425cfa615290216ca5a692cecac791dde1103f6103a9afec1c86bdcd8195
+explorer      https://basescan.org/tx/0xec5b425cfa615290216ca5a692cecac791dde1103f6103a9afec1c86bdcd8195
+
+--- decoded receipt ---
+block              70088251
+timestamp (UTC)    2026-12-14T00:27:05Z
+status             0x1  (success)
+gas used           86230
+chain id           8453   (Base mainnet)
+tx submitter       0x97acce27d5069544480bde0f04d9f47d7422a016   (the x402 facilitator relayer)
+tx to              0x833589fcd6edb6e08f4c7c32d4f71b54bda02913   (USDC on Base)
+input selector     0xe3ee160e   (EIP-3009 TransferWithAuthorization)
+
+authorization.from     0x7d3142475b7f1e59908f44990267ba06abeb7b8d
+authorization.to       0x617da9383fba67e86137bc4924b8b7e400fb7c9e
+authorization.value    10000 atomic USDC = 0.01 USDC
+authorization.validAfter   0
+authorization.validBefore  1797208324
+authorization.nonce       0x9767e194...44d5   (abbreviated; it is a public chain value)
+
+log  AuthorizationUsed   authorizer=0x7d3142475b7f1e59908f44990267ba06abeb7b8d  nonce=0x9767e194...44d5
+log  Transfer           from=0x7d3142475b7f1e59908f44990267ba06abeb7b8d  to=0x617da9383fba67e86137bc4924b8b7e400fb7c9e  value=10000 atomic = 0.01 USDC

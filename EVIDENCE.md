@@ -63,7 +63,9 @@ Blockchain IQ confirmed receipt of this payment in writing:
 The fields above were reconstructed from the public Base JSON-RPC on
 2026-12-18T05:41:00Z using `eth_getTransactionByHash`,
 `eth_getTransactionReceipt` and `eth_getBlockByNumber`
-(<https://mainnet.base.org>), with no payment and no key. The raw receipt JSON
+(<https://mainnet.base.org>), with no payment and no key. The decoded receipt
+is committed as [`evidence/paid-call-output.txt`](evidence/paid-call-output.txt)
+and was re-fetched from the chain on 2026-12-18T16:49:54Z. The raw RPC JSON
 is not committed because its log topics are 32-byte hex values that the
 repository's secret scanner correctly flags; any reader can re-fetch it from
 the transaction hash above.
@@ -136,6 +138,7 @@ and the cap-refusal path make free HTTP requests only.
 | `evidence/guard-paths-output.txt` | Missing-key path: refuses, exit 2, nothing signed | $0.00 |
 | `evidence/guard-cap-refusal.txt` | Cap refusal: refuses before signing, exit 3 | $0.00 |
 | `evidence/catalog-free-output.txt` | The free catalog endpoint (74 resources) | $0.00 |
+| `evidence/paid-call-output.txt` | The contest-entry payment, decoded from Base JSON-RPC (block, status, payer, `payTo`, amount, EIP-3009 logs) | $0.00 (a free chain read) |
 
 ### The offline composite run (`evidence/asset-verdict-offline-output.txt`)
 
